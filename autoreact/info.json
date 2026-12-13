@@ -5,6 +5,10 @@
     "hidden": false,
     "install_msg": "⏺ __**Autoreact**__\n:warning: *__WARNING:__** Some regex patterns have the possibility of running infinitely, freezing the entire bot. Please research catastrophic backtracking. Only the bot owner can use regex in this cog.\n```Cog installed. Instructions:\n1. Load it with [p]load autoreact\n2a. Start adding emojis to specific text with [p]autoreact add [emoji] [regex]\n2b. Set a chance for the bot to copy any reaction with [p]coreact chance [percent]```",
     "required_cogs": {},
+    "required_privileged_intents": {},
+    "optional_privileged_intents": {
+        "message_content": "Necessary for the feature where the bot reacts to certain patterns in a message."
+    },
     "requirements": ["emoji"],
     "short": "Make the bot react along with everyone else.",
     "end_user_data_statement": "This cog does not store any user data.",

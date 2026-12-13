@@ -6,6 +6,7 @@
     "hidden": false,
     "install_msg": "🗣 __**TTS**__\n```Cog installed. Instructions:\n1. Load it with [p]load tts\n2. Make sure the Audio cog is also enabled.\n3a. Optionally, enable the slash command with [p]slash enable tts\n  3b. Sync slash commands with [p]slash sync\n  3c. You may need to restart Discord to see the new command.\n4. Use the [p]tts or /tts commands```",
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": ["gtts", "googletrans-py"],
     "short": "Plays text to speech in voice chat. Briefly interrupts music.",
     "end_user_data_statement": "This cog does not store user data. TTS content goes through Google Translate anonymously.",
