@@ -3,9 +3,11 @@ import re
 import zipfile
 import aiohttp
 import discord
-from typing import Optional, Union, List
+from typing import Optional, Union, List, cast
 from itertools import zip_longest
 from redbot.core import commands, app_commands
+from redbot.core.utils.views import SimpleMenu
+from redbot.core.utils.chat_formatting import pagify
 
 IMAGE_TYPES = (".png", ".jpg", ".jpeg", ".gif", ".webp")
 STICKER_KB = 512
@@ -54,7 +56,7 @@ class EmojiSteal(commands.Cog):
     @staticmethod
     def get_emojis(content: str) -> Optional[List[discord.PartialEmoji]]:
         results = re.findall(r"(<(a?):(\w+):(\d{10,20})>)", content)
-        return [discord.PartialEmoji.from_str(result[0]) for result in results]
+        return [discord.PartialEmoji.from_str(result[0]) for result in dict.fromkeys(results)]
     
     @staticmethod
     def available_emoji_slots(guild: discord.Guild, animated: bool) -> int:
@@ -84,18 +86,19 @@ class EmojiSteal(commands.Cog):
         if not (emojis := await self.steal_ctx(ctx)):
             return
         response = '\n'.join([emoji.url for emoji in emojis])
-        await ctx.send(response)
+        await SimpleMenu([page for page in pagify(response)]).start(ctx)
 
 
     # context menu added in __init__
-    async def steal_app_command(self, ctx: discord.Interaction, message: discord.Message):
+    async def steal_app_command(self, interaction: discord.Interaction, message: discord.Message):
         if message.stickers:
             emojis = message.stickers
         elif not (emojis := self.get_emojis(message.content)):
-            return await ctx.response.send_message(MISSING_EMOJIS, ephemeral=True)
+            return await interaction.response.send_message(MISSING_EMOJIS, ephemeral=True)
 
         response = '\n'.join([emoji.url for emoji in emojis])
-        await ctx.response.send_message(content=response, ephemeral=True)
+        ctx = await commands.Context.from_interaction(interaction)
+        await SimpleMenu([page for page in pagify(response)]).start(ctx, ephemeral=True)
 
 
     @steal_command.command(name="upload")
@@ -127,11 +130,11 @@ class EmojiSteal(commands.Cog):
         
         final_names = [''.join(re.findall(r"\w+", name)) for name in names]
         final_names = [name if len(name) >= 2 else None for name in final_names]
-        emojis: List[discord.PartialEmoji] = list(dict.fromkeys(emojis_or_stickers))  # type: ignore
+        emojis = cast(List[discord.PartialEmoji], emojis_or_stickers)
 
         async with aiohttp.ClientSession() as session:
             for emoji, name in zip_longest(emojis, final_names):
-                if not self.available_emoji_slots(ctx.guild, emoji.animated):
+                if not self.available_emoji_slots(ctx.guild, getattr(emoji, "animated", False)):
                     return await ctx.send(EMOJI_SLOTS)
                 if not emoji:
                     break
@@ -184,7 +187,7 @@ class EmojiSteal(commands.Cog):
             return await ctx.edit_original_response(content=f"{STICKER_SUCCESS}: {sticker.name}")
 
         added_emojis = []
-        emojis: List[discord.PartialEmoji] = list(dict.fromkeys(emojis_or_stickers))  # type: ignore
+        emojis = cast(List[discord.PartialEmoji], emojis_or_stickers)
         async with aiohttp.ClientSession() as session:
             for emoji in emojis:
                 if not self.available_emoji_slots(ctx.guild, emoji.animated):
@@ -229,7 +232,7 @@ class EmojiSteal(commands.Cog):
     @commands.bot_has_permissions(manage_emojis=True)
     @commands.guild_only()
     @commands.command()
-    async def uploadsticker(self, ctx: commands.Context, *, name: str = None):
+    async def uploadsticker(self, ctx: commands.Context, *, name: str = ""):
         """Uploads a sticker to the server, useful for mobile."""
         assert ctx.guild
         if len(ctx.guild.stickers) >= ctx.guild.sticker_limit:
