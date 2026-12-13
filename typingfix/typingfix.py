@@ -21,7 +21,14 @@ async def patched_aenter(self: Typing):
         try:
             channel = await self._get_channel()
             while True:
-                await asyncio.wait_for(channel._state.http.send_typing(channel.id), timeout=TIMEOUT)
+                request = asyncio.ensure_future(channel._state.http.send_typing(channel.id))
+                try:
+                    done, _ = await asyncio.wait({request}, timeout=TIMEOUT)
+                finally:
+                    if not request.done():
+                        request.cancel()
+                if not done or request.exception() is not None:
+                    return
                 await asyncio.sleep(INTERVAL)
         except (asyncio.CancelledError, Exception):
             pass
