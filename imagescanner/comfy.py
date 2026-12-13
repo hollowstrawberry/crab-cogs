@@ -3,7 +3,7 @@ import re
 import math
 import json
 from io import BytesIO
-from typing import Any
+from typing import Any, Protocol, runtime_checkable
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from PIL import Image
@@ -150,9 +150,20 @@ class ComfyResourceHints:
     hashes: list[str] = field(default_factory=list)
 
 
+@runtime_checkable
+class ComfyMetadata(Metadata, Protocol):
+    @property
+    def is_comfy(self) -> bool: ...
+
+    @property
+    def moss_prompt(self) -> str | None: ...
+
+    def resource_hint_strings(self) -> list[str]: ...
+
+
 @dataclass
-class ComfyMetadata(Metadata):
-    source = "comfy"  # type: ignore
+class ComfyMetadataInstance(ComfyMetadata):
+    source: str = "comfy"
     is_comfy: bool = False
     prompt: str | None = None
     negative_prompt: str | None = None
@@ -513,7 +524,7 @@ class ComfyResourceHintExtractor:
     @classmethod
     def from_sources(
         cls,
-        metadata: ComfyMetadata | None,
+        metadata: ComfyMetadataInstance | None,
         raw_info: dict[str, Any] | None,
         payload: dict[str, Any] | None = None,
     ) -> ComfyResourceHints:
@@ -554,8 +565,8 @@ class ComfyResourceHintExtractor:
 
 class ComfyMetadataReader:
     @classmethod
-    def from_bytes(cls, b) -> ComfyMetadata:
-        result = ComfyMetadata()
+    def from_bytes(cls, b) -> ComfyMetadataInstance:
+        result = ComfyMetadataInstance()
         try:
             image = Image.open(BytesIO(b))
             return cls.from_info(image.info, image.width, image.height)
@@ -564,16 +575,16 @@ class ComfyMetadataReader:
         return result
 
     @classmethod
-    def from_info(cls, meta: dict[str, Any], width: int, height: int) -> ComfyMetadata:
+    def from_info(cls, meta: dict[str, Any], width: int, height: int) -> ComfyMetadataInstance:
         candidates = cls.extract_workflow_candidates(meta)
         if not candidates:
-            result = ComfyMetadata(error="Workflow not found")
+            result = ComfyMetadataInstance(error="Workflow not found")
             result.resource_hints = ComfyResourceHintExtractor.from_sources(
                 result, meta
             )
             return result
 
-        merged = ComfyMetadata(is_comfy=True)
+        merged = ComfyMetadataInstance(is_comfy=True)
         parsed_any = False
         candidate_errors: list[str] = []
 
@@ -581,7 +592,7 @@ class ComfyMetadataReader:
             nodes = cls.normalize_nodes(workflow)
             if not nodes:
                 continue
-            partial = ComfyMetadata(is_comfy=True)
+            partial = ComfyMetadataInstance(is_comfy=True)
             try:
                 cls.parse_nodes(nodes, partial)
             except Exception as error:
@@ -594,7 +605,7 @@ class ComfyMetadataReader:
             error = (
                 candidate_errors[0] if candidate_errors else "Workflow nodes not found"
             )
-            result = ComfyMetadata(error=error)
+            result = ComfyMetadataInstance(error=error)
             result.resource_hints = ComfyResourceHintExtractor.from_sources(
                 result, meta
             )
@@ -615,7 +626,7 @@ class ComfyMetadataReader:
         meta: dict[str, Any],
         *,
         payload: dict[str, Any] | None = None,
-        parsed: ComfyMetadata | None = None,
+        parsed: ComfyMetadataInstance | None = None,
     ) -> ComfyResourceHints:
         metadata = parsed or cls.from_info(meta, 0, 0)
         return ComfyResourceHintExtractor.from_sources(metadata, meta, payload)
@@ -861,14 +872,14 @@ class ComfyMetadataReader:
         return ()
 
     @staticmethod
-    def set_if_missing(meta: ComfyMetadata, key: str, value: Any) -> None:
+    def set_if_missing(meta: ComfyMetadataInstance, key: str, value: Any) -> None:
         if value is None:
             return
         if getattr(meta, key) is None:
             setattr(meta, key, value)
 
     @staticmethod
-    def add_lora(meta: ComfyMetadata, name: str, weight: float) -> None:
+    def add_lora(meta: ComfyMetadataInstance, name: str, weight: float) -> None:
         name = name.strip()
         if not name:
             return
@@ -878,7 +889,7 @@ class ComfyMetadataReader:
         meta.loras.append(ComfyLora(name=name, weight=weight))
 
     @staticmethod
-    def merge_metadata(target: ComfyMetadata, source: ComfyMetadata) -> None:
+    def merge_metadata(target: ComfyMetadataInstance, source: ComfyMetadataInstance) -> None:
         fields = (
             "prompt",
             "negative_prompt",
@@ -930,7 +941,7 @@ class ComfyMetadataReader:
         return name, weight
 
     @classmethod
-    def parse_nodes(cls, nodes: list[Node], meta: ComfyMetadata) -> None:
+    def parse_nodes(cls, nodes: list[Node], meta: ComfyMetadataInstance) -> None:
         text_candidates: list[tuple[str, str, bool]] = []
 
         for node in nodes:
@@ -1052,7 +1063,7 @@ class ComfyMetadataReader:
     def parse_single_node(
         cls,
         node: Node,
-        meta: ComfyMetadata,
+        meta: ComfyMetadataInstance,
         text_candidates: list[tuple[str, str, bool]],
     ) -> None:
         node_type_lower = node.node_type.lower()

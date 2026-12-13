@@ -1,7 +1,6 @@
 import re
 import json
-from abc import ABC, abstractmethod
-from typing import Any
+from typing import Any, Protocol, runtime_checkable
 from collections import OrderedDict
 from dataclasses import dataclass, field
 
@@ -33,23 +32,27 @@ def normalize_hash(value: str) -> str | None:
     return token
 
 
-@dataclass
-class Metadata(ABC):
-    raw: str | None = None
+@runtime_checkable
+class Metadata(Protocol):
+    """Public interface shared with independently installed cogs."""
+    @property
+    def raw(self) -> str | None: ...
 
     @property
-    @abstractmethod
-    def source(self) -> str:
-        pass
+    def source(self) -> str: ...
 
-    @abstractmethod
-    def as_dict(self) -> OrderedDict[str, Any]:
-        pass
+    def as_dict(self) -> dict[str, Any]: ...
     
 
+@runtime_checkable
+class WebuiMetadata(Metadata, Protocol):
+    pass
+
+
 @dataclass
-class WebuiMetadata(Metadata):
-    source = "webui"  # type: ignore
+class WebuiMetadataInstance(WebuiMetadata):
+    raw: str | None = None
+    source: str = "webui"
 
     def as_dict(self):
         if not self.raw:
@@ -80,9 +83,18 @@ class WebuiMetadata(Metadata):
         return output_dict
 
 
+@runtime_checkable
+class StableSwarmMetadata(Metadata, Protocol):
+    @property
+    def is_stable_swarm(self) -> bool: ...
+
+    def resource_hint_strings(self) -> list[str]: ...
+
+
 @dataclass
-class StableSwarmMetadata(Metadata):
-    source = "stable_swarm"  # type: ignore
+class StableSwarmMetadataInstance(StableSwarmMetadata):
+    raw: str | None = None
+    source: str = "stable_swarm"
     is_stable_swarm: bool = False
     prompt: str | None = None
     negative_prompt: str | None = None
