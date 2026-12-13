@@ -6,6 +6,7 @@
     "hidden": false,
     "install_msg": "🛜 __**AudioReconnect**__\n```Cog installed. Instructions:\n1. Load it with [p]load audioreconnect\n2. All set. The current audio track's progress will automatically be restored after a bot restart on all guilds where Audio's persistqueue setting is enabled.\n3. The original persistqueue behavior will be reinstated when this cog gets manually disabled.```",
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": [],
     "short": "Restores the current audio track progress when the bot restarts.",
     "end_user_data_statement": "This cog does not store user data.",

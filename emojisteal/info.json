@@ -5,6 +5,10 @@
     "hidden": false,
     "install_msg": "\uD83D\uDE36 __**EmojiSteal**__\n```Cog installed. Instructions:\n1. Load it with [p]load emojisteal\n2. View commands with [p]help EmojiSteal\n3. Optionally, enable the context menu commands with [p]slash enablecog emojisteal\n  3.1. Sync commands with [p]slash sync\n  3.2. You may need to restart Discord to see the new commands\n 3.3. Right click a message -> Apps -> Steal Emotes```",
     "required_cogs": {},
+    "required_privileged_intents": {},
+    "optional_privileged_intents": {
+        "message_content": "Stealing an emote with the text command instead of the application command may require access to the content of the message being quoted."
+    },
     "requirements": [],
     "short": "Steals emotes and stickers sent by other people.",
     "end_user_data_statement": "This cog does not store any user data.",

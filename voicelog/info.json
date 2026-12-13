@@ -5,6 +5,7 @@
     "hidden": false,
     "install_msg": "🎤 __**VoiceLog**__\n```Cog installed. Instructions:\n1. Load it with [p]load voicelog\n2. Enable for your guild with [p]voicelog enable```",
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": [],
     "short": "Logs users joining and leaving a VC, inside the VC chat itself.",
     "end_user_data_statement": "This cog does not store user data.",

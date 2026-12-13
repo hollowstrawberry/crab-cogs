@@ -5,6 +5,7 @@
     "hidden": false,
     "install_msg": "📜 __**Logs**__\n```Cog installed. Instructions:\n1. Load it with [p]load logs\n2. View your bot's logs with [p]logs```",
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": ["aiofiles"],
     "short": "Owner cog to show the latest logs.",
     "end_user_data_statement": "This cog does not store any user data.",

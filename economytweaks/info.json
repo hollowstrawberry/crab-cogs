@@ -5,6 +5,7 @@
     "hidden": false,
     "install_msg": "💵 __**EconomyTweaks**__\n```Cog installed. Instructions:\n1. Load it with [p]load economytweaks\n2. Enable slash commands with [p]slash enablecog economytweaks\n  2.1. Then do [p]slash sync\n  2.2. Then restart Discord\n3. Configure with [p]economytweakset```",
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": [],
     "short": "Adds slash commands for the economy cog and a configurable bonus for the payday command.",
     "end_user_data_statement": "This cog does not store any user data.",

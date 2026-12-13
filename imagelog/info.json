@@ -5,6 +5,9 @@
     "hidden": false,
     "install_msg": "🎐 __**ImageLog**__\n❌ __**Note:**__ This cog has been partially broken for a while because Discord changed how its cdn works.\n:warning: __**Usage warning:**__ Content saved by this method is NOT usable for reporting users to Discord. You may also be liable for keeping content that breaks Discord TOS.\n ```Cog installed. Instructions:\n1. Load it with [p]load imagelog\n2. Set the log channel with [p]imagelog setchannel```",
     "required_cogs": {},
+    "required_privileged_intents": {
+        "message_content": "Requires access to image attachments to log them."
+    },
     "requirements": [],
     "short": "Logs deleted images for moderation purposes.",
     "end_user_data_statement": "This cog stores images sent by users into a moderation channel until they are manually removed. You may or may not be liable for their content if they break Discord TOS.",

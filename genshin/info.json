@@ -5,6 +5,7 @@
     "hidden": true,
     "install_msg": "🌠 __**Genshin**__\n**This cog is for demonstration purposes. It doesn't have the latest banners or characters.**```Cog installed. Instructions:\n1. Load it with [p]load genshin\n2. Check out [p]help genshin```",
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": [],
     "short": "Simulates Genshin Impact gacha pulls.",
     "end_user_data_statement": "This cog stores user IDs to keep track of your inventory.",

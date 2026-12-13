@@ -7,6 +7,7 @@
     "install_msg": "🔧 __**TypingFix**__\n```Cog installed. Instructions:\n1. Load it with [p]load typingfix\n2. All set. In the rare case that \"bot is typing...\" breaks on Discord's end, all cogs will continue working normally.```",
     "required_cogs": {},
     "requirements": [],
+    "required_privileged_intents": {},
     "short": "Lets all cogs work normally even if \"bot is typing...\" breaks on Discord's end.",
     "end_user_data_statement": "This cog does not store user data.",
     "tags": ["crab", "fix", "indicator", "typing", "error", "exception", "safe"]

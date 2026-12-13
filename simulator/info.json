@@ -6,6 +6,9 @@
     "install_msg": "\uD83E\uDDE0 __**Simulator**__\n```Cog installed. Instructions:\n1. Load it with [p]load simulator\n2. Configure an inputrole, inputchannels, and outputchannel, using [p]simulator set\n3. For testing, load 1 day of past messages with [p]simulator feed 1\n4. Start it with [p]simulator start\n5. You may trigger a simulated conversation manually by typing in the output channel.\n\n⚠ Usage Warning: This cog will store and analyze messages sent by participating users. The bot owner may also choose to let the bot download large amounts of past messages, following Discord ratelimits. It will then store a model in memory whose approximate RAM usage is 60 MB per 100,000 messages analyzed. This data will be stored locally and won't be shared anywhere outside of the target server.\n\nRead [p]simulator info for more information.```",
     "required_cogs": {},
     "requirements": ["aiosqlite"],
+    "required_privileged_intents": {
+        "message_content": "Scans the contents of messages to create markov chains."
+    },
     "short": "Simulates messages from your friend group.",
     "end_user_data_statement": "This cog will locally store and analyze past and future messages sent by participating users, in order to generate new messages in an owner-configured output channel.\nYou may opt out completely and delete your simulator data with the [p]dontsimulateme command.",
     "tags": ["crab", "fun", "simulator", "markov", "friends"]
