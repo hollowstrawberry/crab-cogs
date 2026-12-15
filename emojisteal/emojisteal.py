@@ -152,12 +152,10 @@ class EmojiSteal(commands.Cog):
 
             return await ctx.send(f"{STICKER_SUCCESS}: {sticker.name}")
 
-        final_names = ["".join(re.findall(r"\w+", name)) for name in names]
-        final_names = [name if len(name) >= 2 else None for name in final_names]
         emojis = cast(List[discord.PartialEmoji], emojis_or_stickers)
 
         async with aiohttp.ClientSession() as session:
-            for emoji, name in zip_longest(emojis, final_names):
+            for emoji in emojis:
                 if not self.available_emoji_slots(
                     ctx.guild, getattr(emoji, "animated", False)
                 ):
@@ -170,7 +168,7 @@ class EmojiSteal(commands.Cog):
                         resp.raise_for_status()
                         image = io.BytesIO(await resp.read()).read()
                     added = await ctx.guild.create_custom_emoji(
-                        name=name or emoji.name, image=image
+                        name=emoji.name, image=image
                     )
 
                 except (aiohttp.ClientError, discord.DiscordException) as error:
