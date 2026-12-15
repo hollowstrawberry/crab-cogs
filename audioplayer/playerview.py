@@ -127,7 +127,7 @@ class AudioPlayerView(View):
                 "ephemeral": ephemeral,
                 "allowed_mentions": discord.AllowedMentions.none(),
             }
-            if "view" in kwargs:
+            if kwargs.get("view"):
                 new_kwargs["view"] = kwargs["view"]
             return await inter.followup.send(**new_kwargs)  # type: ignore
         ctx.send = types.MethodType(send, ctx)
