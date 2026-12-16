@@ -33,6 +33,8 @@ def run_fix_links(src, only=None, lang=""):
     return result
 
 
+# fmt: off
+
 LINK_TESTS = [
     # twitter
     case("https://x.com/foo/status/123", "https://fxtwitter.com/foo/status/123", "fxtwitter"),
@@ -60,6 +62,9 @@ LINK_TESTS = [
       #case("https://instagram.com/stories/someuser/123/", None, "kkinstagram"),
       #case("https://instagram.com/explore/tags/cats/", None, "kkinstagram"),
       #case("https://instagram.com/p/", None, "kkinstagram"),
+    # facebook
+    case("https://facebook.com/reel/1223456789", "https://facebed.com/reel/1223456789", "facebed"),
+    case("https://facebook.com/reel/1223456789", "https://facecot.com/reel/1223456789", "facecot"),
     # reddit
     case("https://www.reddit.com/r/foo/comments/abc/title/", "https://vxreddit.com/r/foo/comments/abc/title", "vxreddit"),
     case("https://old.reddit.com/r/foo/comments/abc", "https://vxreddit.com/r/foo/comments/abc", "vxreddit"),
@@ -212,6 +217,8 @@ KNOWN_BUGS = [
     ("some instagram urls are matched when they are not posts", "https://www.instagram.com/someuser/reels"),
 ]
 
+# fmt: on
+
 
 def run_suite(name: str, cases: list[Case]):
     failed = 0
@@ -283,8 +290,10 @@ def main():
         total += len(cases)
         failed += run_suite(name, cases)
     failed += check_performance()
-    print(f"\n{total} cases in {len(TEST_SUITES)} suites, plus registry and performance checks: "
-          f"{'all passed' if not failed else f'{failed} FAILED'}")
+    print(
+        f"\n{total} cases in {len(TEST_SUITES)} suites, plus registry and performance checks: "
+        f"{'all passed' if not failed else f'{failed} FAILED'}"
+    )
 
     print("\nTODO fix bugs:")
     for label, src in KNOWN_BUGS:
