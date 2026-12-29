@@ -219,7 +219,7 @@ class LinkFixer(commands.Cog):
             and not await self.bot.cog_disabled_in_guild(self, message.guild)
         )
 
-    @commands.group(name="linkfixer", aliases=["linkfix"], invoke_without_command=True)
+    @commands.group(name="linkfixer", aliases=["embedfixer", "linkfix", "embedfix"], invoke_without_command=True)
     @commands.guild_only()
     @commands.admin_or_permissions(manage_guild=True)
     async def command_linkfixer(self, ctx: commands.Context):
