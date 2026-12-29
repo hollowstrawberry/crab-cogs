@@ -2,7 +2,7 @@ import re
 import logging
 import asyncio
 import discord
-from typing import Dict, List, Tuple, Set
+from typing import Dict, List, Tuple, Iterable
 from dataclasses import dataclass
 from redbot.core import commands, app_commands, Config
 from redbot.core.bot import Red
@@ -272,8 +272,8 @@ class LinkFixer(commands.Cog):
             await ctx.tick(message="Done")
         await self.command_linkfixer_list(ctx)
 
-    async def save_links(self, guild: discord.Guild, disabled_links: Set[str]):
-        new_value = list(disabled_links & set(ALL_LINKS))
+    async def save_links(self, guild: discord.Guild, disabled_links: Iterable[str]):
+        new_value = [link.name for link in ALL_LINKS if link.name in disabled_links]
         await self.config.guild(guild).disabled_links.set(new_value)
         self.disabled_links[guild.id] = new_value
     
