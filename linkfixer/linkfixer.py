@@ -264,8 +264,7 @@ class LinkFixer(commands.Cog):
             names = all_links
         disabled = set(await self.config.guild(ctx.guild).disabled_links())
         disabled = disabled - names if enable else disabled | names
-        await self.config.guild(ctx.guild).disabled_links.set(disabled)
-        self.disabled_links[guild.id] = disabled
+        await self.save_links(ctx.guild, disabled)
         invalid_links = names - all_links
         if invalid_links:
             await ctx.send("⚠️ Invalid options: " + ", ".join([f"`{link}`" for link in invalid_links]))
@@ -273,6 +272,11 @@ class LinkFixer(commands.Cog):
             await ctx.tick(message="Done")
         await self.command_linkfixer_list(ctx)
 
+    async def save_links(self, guild: discord.Guild, disabled_links: Set[str]):
+        new_value = list(disabled_links & set(ALL_LINKS))
+        await self.config.guild(guild).disabled_links.set(new_value)
+        self.disabled_links[guild.id] = new_value
+    
     @command_linkfixer.command(name="switch")
     async def command_linkfixer_switch(self, ctx: commands.Context, link_name: str):
         """Enable a link fix and disable all others for the same site."""
@@ -285,8 +289,7 @@ class LinkFixer(commands.Cog):
         disabled = set(await self.config.guild(ctx.guild).disabled_links())
         disabled |= {link.name for link in ALL_LINKS if link.pattern is target.pattern}
         disabled.discard(target.name)
-        await self.config.guild(ctx.guild).disabled_links.set(disabled)
-        self.disabled_links[guild.id] = disabled
+        await self.save_links(ctx.guild, disabled)
         await ctx.tick(message="Done")
         await self.command_linkfixer_list(ctx)
 
