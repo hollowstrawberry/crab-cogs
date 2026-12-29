@@ -28,8 +28,9 @@ class Link:
 # fmt: off
 ALL_LINKS = [
     Link("fxtwitter",   TWITTER_RE,   r"https://fxtwitter.com/\g<tail>", translatable=True),
-    Link("fixvx",       TWITTER_RE,   r"https://fixvx.com/\g<tail>", translatable=True),
     Link("vxtwitter",   TWITTER_RE,   r"https://vxtwitter.com/\g<tail>", translatable=True),
+    Link("fixupx",      TWITTER_RE,   r"https://fixupx.com/\g<tail>", translatable=True),
+    Link("fixvx",       TWITTER_RE,   r"https://fixvx.com/\g<tail>", translatable=True),
     Link("oginstagram", INSTAGRAM_RE, r"https://oginstagram.com/\g<tail>"),
     Link("vxinstagram", INSTAGRAM_RE, r"https://vxinstagram.com/\g<tail>"),
     Link("kkinstagram", INSTAGRAM_RE, r"https://kkinstagram.com/\g<tail>"),
@@ -50,6 +51,7 @@ ALL_LINKS = [
 DEFAULT_DISABLED_LINKS = [
     "vxtwitter",
     "fixvx",
+    "fixupx",
     "kkinstagram",
     "vxinstagram",
     "facecot",
