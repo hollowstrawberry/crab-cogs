@@ -220,9 +220,11 @@ class LinkFixer(commands.Cog):
         await ctx.send_help()
 
     @command_linkfixer.command(name="enable")
-    async def command_linkfixer_enable(self, ctx: commands.Context):
-        """Enable LinkFixer in this server."""
+    async def command_linkfixer_enable(self, ctx: commands.Context, *link_names: str):
+        """Enable LinkFixer in this server, or enable specific link fixes if any are given."""
         assert ctx.guild
+        if link_names:
+            return await self.command_linkfixer_links_enable(ctx, *link_names)
         await self.config.guild(ctx.guild).enabled.set(True)
         if ctx.guild.id not in self.enabled_guilds:
             self.enabled_guilds.append(ctx.guild.id)
@@ -230,9 +232,11 @@ class LinkFixer(commands.Cog):
         await ctx.reply(f"✅ LinkFixer enabled in {ctx.guild.name}")
 
     @command_linkfixer.command(name="disable")
-    async def command_linkfixer_disable(self, ctx: commands.Context):
-        """Disable LinkFixer in this server."""
+    async def command_linkfixer_disable(self, ctx: commands.Context, *link_names: str):
+        """Disable LinkFixer in this server, or disable specific link fixes if any are given."""
         assert ctx.guild
+        if link_names:
+            return await self.command_linkfixer_links_disable(ctx, *link_names)
         await self.config.guild(ctx.guild).enabled.set(False)
         if ctx.guild.id in self.enabled_guilds:
             self.enabled_guilds.remove(ctx.guild.id)
@@ -267,10 +271,12 @@ class LinkFixer(commands.Cog):
         """List all available links for the fixer."""
         assert ctx.guild
         disabled_links = await self.config.guild(ctx.guild).disabled_links()
-        links = []
+        groups: Dict[re.Pattern, List[str]] = {}
         for link in ALL_LINKS:
-            links.append(f" `{'⛔' if link.name in disabled_links else '✅'} {link.name}`")
-        await ctx.send("-# (Links will be fixed with the first matching fixer in the list)\n>>> " + "\n".join(links))
+            status = "⛔" if link.name in disabled_links else "✅"
+            groups.setdefault(link.pattern, []).append(f"`{status} {link.name}`")
+        lines = [" " + " | ".join(group) for group in groups.values()]
+        await ctx.send("-# (Links will be fixed with priority from first to last)\n>>> " + "\n".join(lines))
 
     @command_linkfixer_links.command(name="enable", aliases=["add"])
     async def command_linkfixer_links_enable(self, ctx: commands.Context, *link_names: str):
