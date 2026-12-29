@@ -291,7 +291,7 @@ class LinkFixer(commands.Cog):
             disabled |= {link.name for link in ALL_LINKS if link.pattern is target.pattern}
             disabled.discard(target.name)
         await self.save_links(ctx.guild, disabled)
-        if invalid_links := link_names - {link.name for link in ALL_LINKS}:
+        if invalid_links := names - {link.name for link in ALL_LINKS}:
             await ctx.send("⚠️ Invalid options: " + ", ".join([f"`{link}`" for link in invalid_links]))
         else:
             await ctx.tick(message="Done")
