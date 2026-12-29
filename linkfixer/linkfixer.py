@@ -277,8 +277,8 @@ class LinkFixer(commands.Cog):
         await self.config.guild(guild).disabled_links.set(new_value)
         self.disabled_links[guild.id] = new_value
     
-    @command_linkfixer.command(name="switch")
-    async def command_linkfixer_switch(self, ctx: commands.Context, link_name: str):
+    @command_linkfixer.command(name="pick", aliases=["choose", "switch", "swap"])
+    async def command_linkfixer_pick(self, ctx: commands.Context, link_name: str):
         """Enable a link fix and disable all others for the same site."""
         assert ctx.guild
         if ctx.guild.id not in self.enabled_guilds:
