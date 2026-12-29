@@ -2,7 +2,7 @@ import re
 import logging
 import asyncio
 import discord
-from typing import Dict, List, Tuple
+from typing import Dict, List, Tuple, Set
 from dataclasses import dataclass
 from redbot.core import commands, app_commands, Config
 from redbot.core.bot import Red
