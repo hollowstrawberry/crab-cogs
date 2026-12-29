@@ -265,8 +265,7 @@ class LinkFixer(commands.Cog):
         disabled = set(await self.config.guild(ctx.guild).disabled_links())
         disabled = disabled - names if enable else disabled | names
         await self.save_links(ctx.guild, disabled)
-        invalid_links = names - all_links
-        if invalid_links:
+        if invalid_links := names - all_links:
             await ctx.send("⚠️ Invalid options: " + ", ".join([f"`{link}`" for link in invalid_links]))
         else:
             await ctx.tick(message="Done")
@@ -283,8 +282,8 @@ class LinkFixer(commands.Cog):
         assert ctx.guild
         if ctx.guild.id not in self.enabled_guilds:
             return await ctx.reply(f"⚠️ LinkFixer is not enabled in {ctx.guild.name}")
-        link_names = tuple(link.casefold() for link in link_names)
-        targets = (link for link in ALL_LINKS if link.name in link_names)
+        names = {name.casefold() for name in link_names}
+        targets = (link for link in ALL_LINKS if link.name in names)
         if not targets:
             return await ctx.reply(f"⚠️ No valid links were provided")
         disabled = set(await self.config.guild(ctx.guild).disabled_links())
@@ -292,7 +291,10 @@ class LinkFixer(commands.Cog):
             disabled |= {link.name for link in ALL_LINKS if link.pattern is target.pattern}
             disabled.discard(target.name)
         await self.save_links(ctx.guild, disabled)
-        await ctx.tick(message="Done")
+        if invalid_links := link_names - {link.name for link in ALL_LINKS}:
+            await ctx.send("⚠️ Invalid options: " + ", ".join([f"`{link}`" for link in invalid_links]))
+        else:
+            await ctx.tick(message="Done")
         await self.command_linkfixer_list(ctx)
 
     @command_linkfixer.group(name="translate", aliases=["language", "english"], invoke_without_command=True)
