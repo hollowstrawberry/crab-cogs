@@ -147,7 +147,7 @@ class LinkFixer(commands.Cog):
     async def on_message_without_command(self, message: discord.Message):
         await self.get_fixed_message(message)
 
-    def custom_links(self, guild: discord.Guild) -> list[Link]:
+    async def custom_links(self, guild: discord.Guild) -> list[Link]:
         twitter = await self.config.guild(guild).twitter_domain()
         return [Link(twitter + " (custom)", TWITTER_RE, rf"https://{twitter}/\g<tail>", translatable=True)] if twitter else []
     
