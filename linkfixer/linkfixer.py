@@ -6,6 +6,7 @@ from typing import Dict, List, Tuple, Iterable
 from dataclasses import dataclass
 from redbot.core import commands, app_commands, Config
 from redbot.core.bot import Red
+from redbot.core.utils.views import SimpleMenu
 
 from .patterns import *
 
@@ -229,7 +230,8 @@ class LinkFixer(commands.Cog):
             status = "⛔" if link.name in disabled_links else "✅"
             groups.setdefault(link.pattern, []).append(f"`{status} {link.name}`")
         lines = [" " + " | ".join(group) for group in groups.values()]
-        await ctx.send("-# (Links will be fixed with priority from first to last)\n>>> " + "\n".join(lines))
+        content = "-# (Links will be fixed with priority from first to last)\n>>> " + "\n".join(lines)
+        await SimpleMenu([content]).start(ctx)
 
     @command_linkfixer.command(name="enable")
     async def command_linkfixer_enable(self, ctx: commands.Context, *link_names: str):
