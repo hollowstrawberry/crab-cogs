@@ -58,10 +58,8 @@ DEFAULT_DISABLED_LINKS = [
     "ppxiv",
 ]
 
-
 def is_in_span(spans: List[Span], pos: int) -> bool:
     return any(start <= pos < end for start, end in spans)
-
 
 def get_code_and_spoiler_spans(content: str) -> Tuple[List[Span], List[Span]]:
     """Returns lists of ```code blocks```/`code blocks` and ||spoiler blocks||"""
@@ -129,6 +127,7 @@ class LinkFixer(commands.Cog):
             enabled=False,
             disabled_links=list(DEFAULT_DISABLED_LINKS),
             language=None,
+            twitter_domain=None,
         )
         self.enabled_guilds: List[int] = []
         self.disabled_links: Dict[int, List[str]] = {}
@@ -148,6 +147,10 @@ class LinkFixer(commands.Cog):
     async def on_message_without_command(self, message: discord.Message):
         await self.get_fixed_message(message)
 
+    def custom_links(self, guild: discord.Guild) -> list[Link]:
+        twitter = await self.config.guild(guild).twitter_domain()
+        return [Link(twitter + " (custom)", TWITTER_RE, rf"https://{twitter}/\g<tail>", translatable=True)] if twitter else []
+    
     async def get_fixed_message(self, message: discord.Message) -> discord.Message | None:
         """Share one fix between the listener and other cogs, regardless of call order."""
         if message.id not in self.fix_tasks:
@@ -167,6 +170,7 @@ class LinkFixer(commands.Cog):
             return None
 
         link_types = [link for link in ALL_LINKS if link.name not in self.disabled_links.get(message.guild.id, [])]
+        link_types = await self.custom_links(message.guild) + link_types
         language = await self.config.guild(message.guild).language()
         fixed = fix_links(message.content, link_types, language)
         if not fixed:
@@ -226,7 +230,8 @@ class LinkFixer(commands.Cog):
         assert ctx.guild
         disabled_links = await self.config.guild(ctx.guild).disabled_links()
         groups: Dict[re.Pattern, List[str]] = {}
-        for link in ALL_LINKS:
+        link_types = await self.custom_links(ctx.guild) + ALL_LINKS
+        for link in link_types:
             status = "⛔" if link.name in disabled_links else "✅"
             groups.setdefault(link.pattern, []).append(f"`{status} {link.name}`")
         lines = [" " + " | ".join(group) for group in groups.values()]
@@ -285,7 +290,7 @@ class LinkFixer(commands.Cog):
         if ctx.guild.id not in self.enabled_guilds:
             return await ctx.reply(f"⚠️ LinkFixer is not enabled in {ctx.guild.name}")
         names = {name.casefold() for name in link_names}
-        targets = (link for link in ALL_LINKS if link.name in names)
+        targets = [link for link in ALL_LINKS if link.name in names]
         if not targets:
             return await ctx.reply(f"⚠️ No valid links were provided")
         disabled = set(await self.config.guild(ctx.guild).disabled_links())
@@ -298,6 +303,15 @@ class LinkFixer(commands.Cog):
         else:
             await ctx.tick(message="Done")
         await self.command_linkfixer_list(ctx)
+
+    @command_linkfixer.command(name="twitter", aliases=["x"])
+    async def command_linkfixer_twitter(self, ctx: commands.Context, domain: str = ""):
+        """Set a custom domain for Twitter links, or omit it to reset."""
+        domain = domain.strip("<>").lower().removeprefix("https://").rstrip("/")
+        if domain and not re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", domain):
+            return await ctx.reply("⚠️ That's not a valid domain (example: `skibidix.com`)")
+        await self.config.guild(ctx.guild).twitter_domain.set(domain or None)
+        await ctx.tick(message="Done")
 
     @command_linkfixer.group(name="translate", aliases=["language", "english"], invoke_without_command=True)
     async def command_linkfixer_translate(self, ctx: commands.Context):
