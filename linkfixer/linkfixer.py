@@ -264,7 +264,7 @@ class LinkFixer(commands.Cog):
             names = all_links
         disabled = set(await self.config.guild(ctx.guild).disabled_links())
         disabled = disabled - names if enable else disabled | names
-        await self.config.guild(guild).disabled_links.set(disabled_links)
+        await self.config.guild(ctx.guild).disabled_links.set(disabled_links)
         self.disabled_links[guild.id] = disabled_links
         invalid_links = names - all_links
         if invalid_links:
@@ -285,7 +285,7 @@ class LinkFixer(commands.Cog):
         disabled_links = set(await self.config.guild(ctx.guild).disabled_links())
         disabled_links |= {link.name for link in ALL_LINKS if link.pattern is target.pattern}
         disabled_links.discard(target.name)
-        await self.config.guild(guild).disabled_links.set(disabled_links)
+        await self.config.guild(ctx.guild).disabled_links.set(disabled_links)
         self.disabled_links[guild.id] = disabled_links
         await ctx.tick(message="Done")
         await self.command_linkfixer_list(ctx)
