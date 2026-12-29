@@ -24,29 +24,31 @@ class Link:
     def fix(self, url: str) -> str:
         return self.pattern.sub(self.sub, url.split("?")[0].rstrip("/"))
 
-
+# fmt: off
 ALL_LINKS = [
-    Link("fxtwitter", TWITTER_RE, r"https://fxtwitter.com/\g<tail>", translatable=True),
-    Link("vxtwitter", TWITTER_RE, r"https://vxtwitter.com/\g<tail>", translatable=True),
+    Link("fxtwitter",   TWITTER_RE,   r"https://fxtwitter.com/\g<tail>", translatable=True),
+    Link("fixvx",       TWITTER_RE,   r"https://fixvx.com/\g<tail>", translatable=True),
+    Link("vxtwitter",   TWITTER_RE,   r"https://vxtwitter.com/\g<tail>", translatable=True),
     Link("oginstagram", INSTAGRAM_RE, r"https://oginstagram.com/\g<tail>"),
     Link("vxinstagram", INSTAGRAM_RE, r"https://vxinstagram.com/\g<tail>"),
     Link("kkinstagram", INSTAGRAM_RE, r"https://kkinstagram.com/\g<tail>"),
-    Link("facebed", FACEBOOK_RE, r"https://facebed.com/\g<tail>"),
-    Link("facecot", FACEBOOK_RE, r"https://facecot.com/\g<tail>"),
-    Link("vxreddit", REDDIT_RE, r"https://vxreddit.com/\g<tail>"),
-    Link("redditez", REDDIT_RE, r"https://redditez.com/\g<tail>"),
-    Link("phixiv", PIXIV_RE, r"https://phixiv.net/\g<tail>"),
-    Link("ppxiv", PIXIV_RE, r"https://ppxiv.net/\g<tail>"),
-    Link("viewthreads", THREADS_RE, r"https://viewthreads.com/\g<tail>"),
-    Link("tnktok", TIKTOK_RE, r"https://\g<pre>tnktok.com/\g<tail>"),
-    Link("tiktokez", TIKTOK_RE, r"https://\g<pre>tiktokez.com/\g<tail>"),
-    Link("vxbilibili", BILIBILI_RE, r"https://\g<pre>vxbilibili.com/\g<tail>", translatable=True),
-    Link("vxb23", B23_RE, r"https://\g<pre>vxb23.tv/\g<tail>", translatable=True),
-    Link("fixembed", FIXEMBED_RE, r"https://fixembed.app/embed?url=\g<0>"),
+    Link("facebed",     FACEBOOK_RE,  r"https://facebed.com/\g<tail>"),
+    Link("facecot",     FACEBOOK_RE,  r"https://facecot.com/\g<tail>"),
+    Link("vxreddit",    REDDIT_RE,    r"https://vxreddit.com/\g<tail>"),
+    Link("redditez",    REDDIT_RE,    r"https://redditez.com/\g<tail>"),
+    Link("phixiv",      PIXIV_RE,     r"https://phixiv.net/\g<tail>"),
+    Link("ppxiv",       PIXIV_RE,     r"https://ppxiv.net/\g<tail>"),
+    Link("viewthreads", THREADS_RE,   r"https://viewthreads.com/\g<tail>"),
+    Link("tnktok",      TIKTOK_RE,    r"https://\g<pre>tnktok.com/\g<tail>"),
+    Link("tiktokez",    TIKTOK_RE,    r"https://\g<pre>tiktokez.com/\g<tail>"),
+    Link("vxbilibili",  BILIBILI_RE,  r"https://\g<pre>vxbilibili.com/\g<tail>", translatable=True),
+    Link("vxb23",       B23_RE,       r"https://\g<pre>vxb23.tv/\g<tail>", translatable=True),
+    Link("fixembed",    FIXEMBED_RE,  r"https://fixembed.app/embed?url=\g<0>"),
 ]
-
+# fmt: on
 DEFAULT_DISABLED_LINKS = [
     "vxtwitter",
+    "fixvx",
     "kkinstagram",
     "vxinstagram",
     "facecot",
