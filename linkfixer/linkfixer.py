@@ -278,17 +278,19 @@ class LinkFixer(commands.Cog):
         self.disabled_links[guild.id] = new_value
     
     @command_linkfixer.command(name="pick", aliases=["choose", "switch", "swap"])
-    async def command_linkfixer_pick(self, ctx: commands.Context, link_name: str):
+    async def command_linkfixer_pick(self, ctx: commands.Context, *link_names: str):
         """Enable a link fix and disable all others for the same site."""
         assert ctx.guild
         if ctx.guild.id not in self.enabled_guilds:
             return await ctx.reply(f"⚠️ LinkFixer is not enabled in {ctx.guild.name}")
-        target = next((link for link in ALL_LINKS if link.name == link_name.casefold()), None)
-        if target is None:
-            return await ctx.reply(f"⚠️ Invalid option: `{link_name}`")
+        link_names = tuple(link.casefold() for link in link_names)
+        targets = (link for link in ALL_LINKS if link.name in link_names)
+        if not targets:
+            return await ctx.reply(f"⚠️ No valid links were provided")
         disabled = set(await self.config.guild(ctx.guild).disabled_links())
-        disabled |= {link.name for link in ALL_LINKS if link.pattern is target.pattern}
-        disabled.discard(target.name)
+        for target in targets:
+            disabled |= {link.name for link in ALL_LINKS if link.pattern is target.pattern}
+            disabled.discard(target.name)
         await self.save_links(ctx.guild, disabled)
         await ctx.tick(message="Done")
         await self.command_linkfixer_list(ctx)
