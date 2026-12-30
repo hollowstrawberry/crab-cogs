@@ -4,6 +4,7 @@ import asyncio
 import discord
 from typing import Dict, List, Tuple
 from dataclasses import dataclass
+from urllib.parse import parse_qsl, urlencode
 from redbot.core import commands, app_commands, Config
 from redbot.core.bot import Red
 
@@ -18,9 +19,19 @@ class Link:
     pattern: regex.Pattern
     sub: str
     translatable: bool = False
+    # Query parameters to preserve (all others, e.g. tracking, are dropped).
+    # Needed by providers whose URLs identify content in the query string.
+    keep_query_params: Tuple[str, ...] = ()
 
     def fix(self, url: str) -> str:
-        return self.pattern.sub(self.sub, url.split("?")[0].rstrip("/"))
+        base, _, query = url.partition("?")
+        fixed = self.pattern.sub(self.sub, base.rstrip("/"))
+        if query and self.keep_query_params:
+            kept = [(k, v) for k, v in parse_qsl(query, keep_blank_values=True)
+                    if k in self.keep_query_params]
+            if kept:
+                fixed += "?" + urlencode(kept)
+        return fixed
 
 
 GENERIC_LINK = regex.compile(r"(?<!<)(https?://[^\s|)>\]]+)")
@@ -34,6 +45,26 @@ INSTAGRAM_RE = regex.compile(NOT + r"https?://(?:www\.)?instagram\.com/(?P<tail>
 REDDIT_RE = regex.compile(NOT + r"https?://(?:www\.|old\.|np\.)?reddit\.com/(?P<tail>r/[^\s/]+/" + TAIL, FLAGS)
 PIXIV_RE = regex.compile(NOT + r"https?://(?:www\.)?pixiv\.net/(?P<tail>" + TAIL, FLAGS)
 THREADS_RE = regex.compile(NOT + r"https?://(?:www\.)?threads\.(?:net|com)/(?P<tail>@[^\s/]+/" + TAIL, FLAGS)
+# facebed only supports some Facebook path shapes (public/group posts, photos,
+# videos, reels, watch/share links, comment permalinks), not profiles,
+# Marketplace, events or fb.watch, so this is a whitelist. Several shapes
+# identify the content in the query string (?fbid=, ?v=, ?story_fbid=,
+# ?comment_id=), hence keep_query_params on the Link below.
+_FB_SEG = r"[\w-]+(?:\.[\w-]+)*"  # one path segment, no trailing punctuation
+FACEBOOK_RE = regex.compile("".join([
+    NOT, r"https?://(?:www\.|m\.|web\.|mbasic\.)?facebook\.com/",
+    r"(?P<tail>(?!(?:marketplace|profile\.php|people/|pages/|events/|gaming/))(?:",
+    r"reel/\d+",
+    r"|watch",
+    r"|share/(?:[a-z]/)?", _FB_SEG,
+    r"|groups/", _FB_SEG, r"/(?:posts|permalink)/", _FB_SEG,
+    r"|", _FB_SEG, r"/(?:posts|videos|photos)/", _FB_SEG,
+    r"|videos/", _FB_SEG,
+    r"|photo(?:\.php)?",
+    r"|permalink\.php",
+    r"|story\.php",
+    r"))/?(?=$|[?#\s|)>\].,;:!?])",
+]), FLAGS)
 BILIBILI_RE = regex.compile(NOT + r"https?://(?P<pre>\w+\.)?bilibili\.com/(?P<tail>" + TAIL, FLAGS)
 B23_RE = regex.compile(NOT + r"https?://(?P<pre>\w+\.)?b23\.tv/(?P<tail>" + TAIL, FLAGS)
 TIKTOK_RE = regex.compile("".join([
@@ -65,6 +96,8 @@ ALL_LINKS = [
     Link("tiktokez",    TIKTOK_RE,    r"https://\g<pre>tiktokez.com/\g<tail>"),
     Link("vxbilibili",  BILIBILI_RE,  r"https://\g<pre>vxbilibili.com/\g<tail>", translatable=True),
     Link("vxb23",       B23_RE,       r"https://\g<pre>vxb23.tv/\g<tail>", translatable=True),
+    Link("facebed",     FACEBOOK_RE,  r"https://facebed.com/\g<tail>",
+         keep_query_params=("fbid", "v", "story_fbid", "id", "comment_id", "reply_comment_id")),
     Link("fixembed",    FIXEMBED_RE,  r"https://fixembed.app/embed?url=\g<0>"),
 ]
 

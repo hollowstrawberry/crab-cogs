@@ -73,6 +73,33 @@ LINK_TESTS = [
     case("https://www.threads.com/@u/post/ABC", "https://viewthreads.com/@u/post/ABC", "viewthreads"),
     case("https://www.threads.net/@u/post/ABC", "https://viewthreads.com/@u/post/ABC", "viewthreads"),
     case("https://www.threads.com/@u", None, "viewthreads"),
+    # facebook (facebed whitelist; query identifies content for some shapes,
+    # tracking params are dropped, functional ones kept)
+    case("https://www.facebook.com/reel/1234567890", "https://facebed.com/reel/1234567890", "facebed"),
+    case("https://www.facebook.com/share/v/1AGBodqXBq/", "https://facebed.com/share/v/1AGBodqXBq", "facebed"),
+    case("https://www.facebook.com/share/p/AbC123/", "https://facebed.com/share/p/AbC123", "facebed"),
+    case("https://m.facebook.com/SomePage/posts/987654321", "https://facebed.com/SomePage/posts/987654321", "facebed"),
+    case("https://www.facebook.com/groups/12345/posts/67890/", "https://facebed.com/groups/12345/posts/67890", "facebed"),
+    case("https://www.facebook.com/groups/12345/permalink/67890", "https://facebed.com/groups/12345/permalink/67890", "facebed"),
+    case("https://www.facebook.com/SomePage/videos/12345", "https://facebed.com/SomePage/videos/12345", "facebed"),
+    case("https://www.facebook.com/videos/12345", "https://facebed.com/videos/12345", "facebed"),
+    case("https://www.facebook.com/watch/?v=555444333", "https://facebed.com/watch?v=555444333", "facebed"),
+    case("https://www.facebook.com/photo/?fbid=111222333", "https://facebed.com/photo?fbid=111222333", "facebed"),
+    case("https://www.facebook.com/photo.php?fbid=111222333&set=a.1", "https://facebed.com/photo.php?fbid=111222333", "facebed"),
+    case("https://www.facebook.com/permalink.php?story_fbid=1&id=2", "https://facebed.com/permalink.php?story_fbid=1&id=2", "facebed"),
+    case("https://www.facebook.com/story.php?story_fbid=1&id=2", "https://facebed.com/story.php?story_fbid=1&id=2", "facebed"),
+    case("https://www.facebook.com/SomePage/posts/42?comment_id=777&reply_comment_id=888",
+         "https://facebed.com/SomePage/posts/42?comment_id=777&reply_comment_id=888", "facebed"),
+    case("https://www.facebook.com/reel/42?mibextid=abc123", "https://facebed.com/reel/42", "facebed"),
+    case("https://www.facebook.com/watch/?v=555&mibextid=abc", "https://facebed.com/watch?v=555", "facebed"),
+    case("http://facebook.com/reel/42", "https://facebed.com/reel/42", "facebed"),
+    case("https://www.facebook.com/SomePerson", None, "facebed"),          # profile
+    case("https://www.facebook.com/profile.php?id=123", None, "facebed"),  # profile
+    case("https://www.facebook.com/marketplace/item/123", None, "facebed"),
+    case("https://www.facebook.com/events/123456", None, "facebed"),
+    case("https://fb.watch/abc123/", None, "facebed"),                     # not documented by facebed
+    case("https://www.facebook.com/", None, "facebed"),
+    case("https://facebed.com/reel/42", None, "facebed"),
     # tiktok
     case("https://www.tiktok.com/@u/video/123", "https://www.tnktok.com/@u/video/123", "tnktok"),
     case("https://tiktok.com/@u/video/123", "https://tnktok.com/@u/video/123", "tnktok"),
@@ -107,6 +134,8 @@ DEFAULTS_TESTS = [
     case("https://www.tiktok.com/@u/video/123", "https://www.tnktok.com/@u/video/123"),
     case("https://www.bilibili.com/video/BV1x", "https://www.vxbilibili.com/video/BV1x"),
     case("https://b23.tv/abc", "https://vxb23.tv/abc"),
+    case("https://www.facebook.com/reel/42", "https://facebed.com/reel/42"),
+    case("<https://www.facebook.com/reel/42>", None),
     case("https://www.pinterest.com/pin/123/", "https://fixembed.app/embed?url=https://www.pinterest.com/pin/123"),
     case("https://fixembed.app/embed?url=https://x.com/a/status/1", None),   # never wrap twice
     case("<https://x.com/foo/status/1>", None),                              # <link> = embed suppressed on purpose
@@ -176,6 +205,8 @@ ROBUSTNESS_TESTS = [
     case("https://x.com.evil.com/foo/status/1", None),
     case("https://evil.com/x.com/foo/status/1", None),
     case("https://nottwitter.com/foo/status/1", None),
+    case("https://notfacebook.com/reel/123", None),
+    case("https://facebook.com.evil.example/reel/123", None),
     case("https://example.com/r/https://x.com/a/status/1", None),     # url embedded in another url's path
     case("https://example.com/?u=https://x.com/a/status/1", None),    # ...or its query
     case("(https://x.com/a/status/1)", "https://fxtwitter.com/a/status/1"),
@@ -189,6 +220,7 @@ PUNCTUATION_TESTS = [
     case("wow https://x.com/a/status/1, nice", "https://fxtwitter.com/a/status/1", loose=True),
     case("is it https://x.com/a/status/1?", "https://fxtwitter.com/a/status/1", loose=True),
     case("https://x.com/a/status/1!!", "https://fxtwitter.com/a/status/1", loose=True),
+    case("(https://www.facebook.com/reel/42).", "https://facebed.com/reel/42", loose=True),
 ]
 
 

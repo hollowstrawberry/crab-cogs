@@ -49,7 +49,7 @@ A free, simple and unobtrusive translation cog with support for context menus an
 
 ### 🔗 LinkFixer
 
-Sends modified links to embed content from popular social media sites: Twitter, Reddit, TikTok, Instagram, Pixiv. These "fixed" links ([fxtwitter](https://github.com/FxEmbed/FxEmbed), [vxreddit](https://github.com/dylanpdx/vxReddit), etc.) have advantages such as allowing video or showing the full content instead of a snippet. Many people already use these regularly, but the cog is useful due to people that don't know them or can't be bothered to edit their links. Sometimes these embed providers stop working, so I do my best to keep the cog updated.
+Sends modified links to embed content from popular social media sites: Twitter, Reddit, TikTok, Instagram, Pixiv, Facebook. These "fixed" links ([fxtwitter](https://github.com/FxEmbed/FxEmbed), [vxreddit](https://github.com/dylanpdx/vxReddit), [facebed](https://github.com/facebed/facebed), etc.) have advantages such as allowing video or showing the full content instead of a snippet. Many people already use these regularly, but the cog is useful due to people that don't know them or can't be bothered to edit their links. Sometimes these embed providers stop working, so I do my best to keep the cog updated.
 
 ### 💵 EconomyTweaks
 
