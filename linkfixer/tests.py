@@ -43,7 +43,9 @@ LINK_TESTS = [
     case("https://m.twitter.com/foo/status/1", "https://fxtwitter.com/foo/status/1", "fxtwitter"),
     case("https://x.com/i/web/status/5", "https://fxtwitter.com/i/web/status/5", "fxtwitter"),
     case("https://x.com/foo/status/123/photo/1", "https://fxtwitter.com/foo/status/123/photo/1", "fxtwitter"),
-    case("https://X.com/Foo/status/1", "https://fxtwitter.com/Foo/status/1", "fxtwitter"),
+    case("https://X.com/Foo/status/1?5F=garbage&s=20", "https://fxtwitter.com/Foo/status/1", "fxtwitter"),
+    case("https://x.com/foo/status/123", "https://fixupx.com/foo/status/123", "fixupx"),
+    case("https://x.com/foo/status/123", "https://fixvx.com/foo/status/123", "fixvx"),
     case("https://x.com/foo/status/123", "https://vxtwitter.com/foo/status/123", "vxtwitter"),
     case("https://x.com/foo/likes", None, "fxtwitter"),
     case("https://x.com/foo", None, "fxtwitter"),
@@ -54,9 +56,11 @@ LINK_TESTS = [
     case("https://www.instagram.com/p/ABC/", "https://kkinstagram.com/p/ABC", "kkinstagram"),
     case("https://instagram.com/reel/XYZ/?igsh=1", "https://kkinstagram.com/reel/XYZ", "kkinstagram"),
     case("https://instagram.com/someuser/", None, "kkinstagram"),
-    case("https://instagram.com/reels/ABC/", "https://kkinstagram.com/reels/ABC", "kkinstagram"),
+    case("https://instagram.com/reels/ABC/?garbage=123", "https://kkinstagram.com/reels/ABC", "kkinstagram"),
     case("https://instagram.com/tv/ABC/", "https://kkinstagram.com/tv/ABC", "kkinstagram"),
     case("https://instagram.com/someuser/p/ABC/", "https://kkinstagram.com/someuser/p/ABC", "kkinstagram"),
+    case("https://instagram.com/someuser/p/DEF/?img_index=3&tracking=yes",
+        "https://kkinstagram.com/someuser/p/DEF?img_index=3", "kkinstagram"),
       #case("https://instagram.com/someuser/reels/", None, "kkinstagram"),
       #case("https://instagram.com/someuser/tagged/", None, "kkinstagram"),
       #case("https://instagram.com/stories/someuser/123/", None, "kkinstagram"),
@@ -65,6 +69,30 @@ LINK_TESTS = [
     # facebook
     case("https://facebook.com/reel/1223456789", "https://facebed.com/reel/1223456789", "facebed"),
     case("https://facebook.com/reel/1223456789", "https://facecot.com/reel/1223456789", "facecot"),
+    case("https://www.facebook.com/reel/1234567890", "https://facebed.com/reel/1234567890", "facebed"),
+    case("https://www.facebook.com/share/v/1AGBodqXBq/", "https://facebed.com/share/v/1AGBodqXBq", "facebed"),
+    case("https://www.facebook.com/share/p/AbC123/", "https://facebed.com/share/p/AbC123", "facebed"),
+    case("https://m.facebook.com/SomePage/posts/987654321", "https://facebed.com/SomePage/posts/987654321", "facebed"),
+    case("https://www.facebook.com/groups/12345/posts/67890/", "https://facebed.com/groups/12345/posts/67890", "facebed"),
+    case("https://www.facebook.com/groups/12345/permalink/67890", "https://facebed.com/groups/12345/permalink/67890", "facebed"),
+    case("https://www.facebook.com/SomePage/videos/12345", "https://facebed.com/SomePage/videos/12345", "facebed"),
+    case("https://www.facebook.com/videos/12345", "https://facebed.com/videos/12345", "facebed"),
+    case("https://www.facebook.com/watch/?v=555444333", "https://facebed.com/watch?v=555444333", "facebed"),
+    case("https://www.facebook.com/photo/?fbid=111222333", "https://facebed.com/photo?fbid=111222333", "facebed"),
+    case("https://www.facebook.com/photo.php?fbid=111222333&set=a.1", "https://facebed.com/photo.php?fbid=111222333", "facebed"),
+    case("https://www.facebook.com/permalink.php?story_fbid=1&id=2", "https://facebed.com/permalink.php?story_fbid=1&id=2", "facebed"),
+    case("https://www.facebook.com/story.php?story_fbid=1&id=2", "https://facebed.com/story.php?story_fbid=1&id=2", "facebed"),
+    case("https://www.facebook.com/SomePage/posts/42?comment_id=777&reply_comment_id=888",
+         "https://facebed.com/SomePage/posts/42?comment_id=777&reply_comment_id=888", "facebed"),
+    case("https://www.facebook.com/reel/42?mibextid=abc123", "https://facebed.com/reel/42", "facebed"),
+    case("https://www.facebook.com/watch/?v=555&mibextid=abc", "https://facebed.com/watch?v=555", "facebed"),
+      #case("https://www.facebook.com/SomePerson", None, "facebed"),          # profile
+      #case("https://www.facebook.com/profile.php?id=123", None, "facebed"),  # profile
+      #case("https://www.facebook.com/marketplace/item/123", None, "facebed"),
+      #case("https://www.facebook.com/events/123456", None, "facebed"),
+      #case("https://fb.watch/abc123/", None, "facebed"),                     # not documented by facebed
+      #case("https://www.facebook.com/", None, "facebed"),
+      #case("https://facebed.com/reel/42", None, "facebed"),
     # reddit
     case("https://www.reddit.com/r/foo/comments/abc/title/", "https://vxreddit.com/r/foo/comments/abc/title", "vxreddit"),
     case("https://old.reddit.com/r/foo/comments/abc", "https://vxreddit.com/r/foo/comments/abc", "vxreddit"),
@@ -74,6 +102,8 @@ LINK_TESTS = [
     case("https://www.pixiv.net/en/artworks/123", "https://phixiv.net/en/artworks/123", "phixiv"),
     case("https://www.pixiv.net/en/artworks/123", "https://ppxiv.net/en/artworks/123", "ppxiv"),
     case("https://www.pixiv.net/", None, "phixiv"),
+    case("https://www.pixiv.net/member_illust.php?mode=medium&illust_id=123&spam=abc",
+        "https://phixiv.net/member_illust.php?mode=medium&illust_id=123", "phixiv"),
     # threads
     case("https://www.threads.com/@u/post/ABC", "https://viewthreads.com/@u/post/ABC", "viewthreads"),
     case("https://www.threads.net/@u/post/ABC", "https://viewthreads.com/@u/post/ABC", "viewthreads"),
@@ -90,6 +120,8 @@ LINK_TESTS = [
     # bilibili
     case("https://www.bilibili.com/video/BV1x", "https://www.vxbilibili.com/video/BV1x", "vxbilibili"),
     case("https://bilibili.com/video/BV1x", "https://vxbilibili.com/video/BV1x", "vxbilibili"),
+    case("https://www.bilibili.com/en/video/BV1LmSNzJEdQ/?trackid=web_pegasus_0.router-web-pegasus-2479516-sm4rx.1798736291414.484&p=2&spm_id_from=333.1007.tianma.1-4-4.click",
+    "https://www.vxbilibili.com/en/video/BV1LmSNzJEdQ?p=2", "vxbilibili"),
     case("https://b23.tv/abc", "https://vxb23.tv/abc", "vxb23"),
     # fixembed (the query is stripped *before* it is embedded, so there is no unencoded & or ?)
     case("https://x.com/foo/status/123", "https://fixembed.app/embed?url=https://x.com/foo/status/123", "fixembed"),
@@ -211,10 +243,8 @@ TEST_SUITES = {
 
 
 KNOWN_BUGS = [
-    ("bilibili part number (?p=2) is dropped", "https://www.bilibili.com/video/BV1x?p=2"),
-    ("instagram carousel index (?img_index=2) is dropped", "https://www.instagram.com/p/ABC/?img_index=2"),
-    ("legacy pixiv url loses the query it depends on", "https://www.pixiv.net/member_illust.php?mode=medium&illust_id=123"),
     ("some instagram urls are matched when they are not posts", "https://www.instagram.com/someuser/reels"),
+    ("some facebook urls are matched when they are not valid", "https://www.facebook.com/profile.php?id=123"),
 ]
 
 # fmt: on

@@ -3,7 +3,8 @@ import logging
 import asyncio
 import discord
 from typing import Dict, List, Tuple, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from urllib.parse import parse_qsl, urlencode
 from redbot.core import commands, app_commands, Config
 from redbot.core.bot import Red
 from redbot.core.utils.views import SimpleMenu
@@ -21,9 +22,14 @@ class Link:
     pattern: re.Pattern
     sub: str
     translatable: bool = False
+    keep_params: List[str] = field(default_factory=list)
 
     def fix(self, url: str) -> str:
-        return self.pattern.sub(self.sub, url.split("?")[0].rstrip("/"))
+        base, _, query = url.partition("?")
+        fixed = self.pattern.sub(self.sub, base.rstrip("/"))
+        params = [(k, v) for k, v in parse_qsl(query, keep_blank_values=True) if k in self.keep_params]
+        return f"{fixed}?{urlencode(params)}" if params else fixed
+
 
 # fmt: off
 ALL_LINKS = [
@@ -31,20 +37,20 @@ ALL_LINKS = [
     Link("vxtwitter",   TWITTER_RE,   r"https://vxtwitter.com/\g<tail>", translatable=True),
     Link("fixupx",      TWITTER_RE,   r"https://fixupx.com/\g<tail>", translatable=True),
     Link("fixvx",       TWITTER_RE,   r"https://fixvx.com/\g<tail>", translatable=True),
-    Link("oginstagram", INSTAGRAM_RE, r"https://oginstagram.com/\g<tail>"),
-    Link("vxinstagram", INSTAGRAM_RE, r"https://vxinstagram.com/\g<tail>"),
-    Link("kkinstagram", INSTAGRAM_RE, r"https://kkinstagram.com/\g<tail>"),
-    Link("facebed",     FACEBOOK_RE,  r"https://facebed.com/\g<tail>"),
-    Link("facecot",     FACEBOOK_RE,  r"https://facecot.com/\g<tail>"),
+    Link("oginstagram", INSTAGRAM_RE, r"https://oginstagram.com/\g<tail>", keep_params=INSTAGRAM_PARAMS),
+    Link("vxinstagram", INSTAGRAM_RE, r"https://vxinstagram.com/\g<tail>", keep_params=INSTAGRAM_PARAMS),
+    Link("kkinstagram", INSTAGRAM_RE, r"https://kkinstagram.com/\g<tail>", keep_params=INSTAGRAM_PARAMS),
+    Link("facebed",     FACEBOOK_RE,  r"https://facebed.com/\g<tail>", keep_params=FACEBOOK_PARAMS),
+    Link("facecot",     FACEBOOK_RE,  r"https://facecot.com/\g<tail>", keep_params=FACEBOOK_PARAMS),
     Link("vxreddit",    REDDIT_RE,    r"https://vxreddit.com/\g<tail>"),
     Link("redditez",    REDDIT_RE,    r"https://redditez.com/\g<tail>"),
-    Link("phixiv",      PIXIV_RE,     r"https://phixiv.net/\g<tail>"),
-    Link("ppxiv",       PIXIV_RE,     r"https://ppxiv.net/\g<tail>"),
+    Link("phixiv",      PIXIV_RE,     r"https://phixiv.net/\g<tail>", keep_params=PIXIV_PARAMS),
+    Link("ppxiv",       PIXIV_RE,     r"https://ppxiv.net/\g<tail>", keep_params=PIXIV_PARAMS),
     Link("viewthreads", THREADS_RE,   r"https://viewthreads.com/\g<tail>"),
     Link("tnktok",      TIKTOK_RE,    r"https://\g<pre>tnktok.com/\g<tail>"),
     Link("tiktokez",    TIKTOK_RE,    r"https://\g<pre>tiktokez.com/\g<tail>"),
-    Link("vxbilibili",  BILIBILI_RE,  r"https://\g<pre>vxbilibili.com/\g<tail>", translatable=True),
-    Link("vxb23",       B23_RE,       r"https://\g<pre>vxb23.tv/\g<tail>", translatable=True),
+    Link("vxbilibili",  BILIBILI_RE,  r"https://\g<pre>vxbilibili.com/\g<tail>", keep_params=BILIBILI_PARAMS),
+    Link("vxb23",       B23_RE,       r"https://\g<pre>vxb23.tv/\g<tail>", keep_params=BILIBILI_PARAMS),
     Link("fixembed",    FIXEMBED_RE,  r"https://fixembed.app/embed?url=\g<0>"),
 ]
 # fmt: on
@@ -60,8 +66,10 @@ DEFAULT_DISABLED_LINKS = [
     "ppxiv",
 ]
 
+
 def is_in_span(spans: List[Span], pos: int) -> bool:
     return any(start <= pos < end for start, end in spans)
+
 
 def get_code_and_spoiler_spans(content: str) -> Tuple[List[Span], List[Span]]:
     """Returns lists of ```code blocks```/`code blocks` and ||spoiler blocks||"""
@@ -152,7 +160,7 @@ class LinkFixer(commands.Cog):
     async def custom_links(self, guild: discord.Guild) -> list[Link]:
         twitter = await self.config.guild(guild).twitter_domain()
         return [Link(twitter + " (custom)", TWITTER_RE, rf"https://{twitter}/\g<tail>", translatable=True)] if twitter else []
-    
+
     async def get_fixed_message(self, message: discord.Message) -> discord.Message | None:
         """Share one fix between the listener and other cogs, regardless of call order."""
         if message.id not in self.fix_tasks:
@@ -284,7 +292,7 @@ class LinkFixer(commands.Cog):
         new_value = [link.name for link in ALL_LINKS if link.name in disabled_links]
         await self.config.guild(guild).disabled_links.set(new_value)
         self.disabled_links[guild.id] = new_value
-    
+
     @command_linkfixer.command(name="pick", aliases=["choose", "switch", "swap"])
     async def command_linkfixer_pick(self, ctx: commands.Context, *link_names: str):
         """Enable a link fix and disable all others for the same site."""
@@ -294,7 +302,7 @@ class LinkFixer(commands.Cog):
         names = {name.casefold() for name in link_names}
         targets = [link for link in ALL_LINKS if link.name in names]
         if not targets:
-            return await ctx.reply(f"⚠️ No valid links were provided")
+            return await ctx.reply("⚠️ No valid links were provided")
         disabled = set(await self.config.guild(ctx.guild).disabled_links())
         for target in targets:
             disabled |= {link.name for link in ALL_LINKS if link.pattern is target.pattern}

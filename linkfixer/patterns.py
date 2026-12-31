@@ -17,10 +17,14 @@ INSTAGRAM_RE = regex.compile(
     FLAGS,
 )
 
+INSTAGRAM_PARAMS = ["img_index"]
+
 FACEBOOK_RE = regex.compile(
-    rf"{NOT}https?://(?:www\.)?facebook\.com/(?P<tail>{TAIL})",
+    rf"{NOT}https?://(?:www\.|m\.)?facebook\.com/(?P<tail>{TAIL})",
     FLAGS,
 )
+
+FACEBOOK_PARAMS = ["fbid", "v", "story_fbid", "id", "comment_id", "reply_comment_id"]
 
 REDDIT_RE = regex.compile(
     rf"{NOT}https?://(?:www\.|old\.|np\.)?reddit\.com/(?P<tail>r/{PART}{TAIL})",
@@ -32,6 +36,8 @@ PIXIV_RE = regex.compile(
     FLAGS,
 )
 
+PIXIV_PARAMS = ["mode", "illust_id"]
+
 THREADS_RE = regex.compile(
     rf"{NOT}https?://(?:www\.)?threads\.(?:net|com)/(?P<tail>@{PART}{TAIL})",
     FLAGS,
@@ -41,6 +47,8 @@ BILIBILI_RE = regex.compile(
     rf"{NOT}https?://(?P<pre>\w+\.)?bilibili\.com/(?P<tail>{TAIL})",
     FLAGS,
 )
+
+BILIBILI_PARAMS = ["p"]
 
 B23_RE = regex.compile(
     rf"{NOT}https?://(?P<pre>\w+\.)?b23\.tv/(?P<tail>{TAIL})",
