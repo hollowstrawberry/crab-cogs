@@ -1,0 +1,11 @@
+[tool.ruff.lint]
+ignore = ["I001", "UP035", "SIM114", "SIM102", "BLE001", "UP006", "UP007", "UP045"]
+
+[tool.ty.rules]
+possibly-missing-attribute = "warn"
+possibly-missing-import = "warn"
+possibly-unresolved-reference = "warn"
+
+[tool.black]
+unstable = true
+line-length = 130
