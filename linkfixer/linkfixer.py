@@ -321,7 +321,7 @@ class LinkFixer(commands.Cog):
         if domain and not re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", domain):
             return await ctx.reply("⚠️ That's not a valid domain (example: `skibidix.com`)")
         await self.config.guild(ctx.guild).twitter_domain.set(domain or None)
-        await ctx.tick(message="Done")
+        await ctx.reply(f"The custom twitter domain has been set to `{domain}`. Please test it to make sure it works.")
 
     @command_linkfixer.group(name="translate", aliases=["language", "english"], invoke_without_command=True)
     async def command_linkfixer_translate(self, ctx: commands.Context):
