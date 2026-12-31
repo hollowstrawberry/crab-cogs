@@ -152,5 +152,5 @@ cython_debug/
 .idea/
 .python-version
 main.py
-pyproject.toml
+#pyproject.toml
 .vscode/

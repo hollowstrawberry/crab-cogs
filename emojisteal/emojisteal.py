@@ -4,7 +4,6 @@ import zipfile
 import aiohttp
 import discord
 from typing import Optional, Union, List, cast
-from itertools import zip_longest
 from redbot.core import commands, app_commands
 from redbot.core.utils.views import SimpleMenu
 from redbot.core.utils.chat_formatting import pagify
@@ -26,7 +25,9 @@ STICKER_SLOTS = "⚠️ This server doesn't have any more space for stickers!"
 EMOJI_FAIL = "❌ Failed to upload"
 EMOJI_SLOTS = "⚠️ This server doesn't have any more space for emojis!"
 INVALID_EMOJI = "Invalid emoji or emoji ID."
-STICKER_TOO_BIG = f"Stickers may only be up to {STICKER_KB} KB and {STICKER_DIM}x{STICKER_DIM} pixels and last up to {STICKER_TIME} seconds."
+STICKER_TOO_BIG = (
+    f"Stickers may only be up to {STICKER_KB} KB and {STICKER_DIM}x{STICKER_DIM} pixels and last up to {STICKER_TIME} seconds."
+)
 STICKER_ATTACHMENT = """\
 >>> For a non-moving sticker, simply use this command and attach a PNG image.
 For a moving sticker, Discord limitations make it very annoying. Follow these steps:
@@ -44,20 +45,32 @@ class EmojiSteal(commands.Cog):
     def __init__(self, bot):
         super().__init__()
         self.bot = bot
-        self.steal_context_menu = app_commands.ContextMenu(name='Steal Emotes', callback=self.steal_app_command)
-        self.steal_upload_context_menu = app_commands.ContextMenu(name='Steal+Upload Emotes', callback=self.steal_upload_app_command)
+        self.steal_context_menu = app_commands.ContextMenu(
+            name="Steal Emotes",
+            callback=self.steal_app_command,
+        )
+        self.steal_upload_context_menu = app_commands.ContextMenu(
+            name="Steal+Upload Emotes",
+            callback=self.steal_upload_app_command,
+        )
         self.bot.tree.add_command(self.steal_context_menu)
         self.bot.tree.add_command(self.steal_upload_context_menu)
 
     async def cog_unload(self) -> None:
-        self.bot.tree.remove_command(self.steal_context_menu.name, type=self.steal_context_menu.type)
-        self.bot.tree.remove_command(self.steal_upload_context_menu.name, type=self.steal_upload_context_menu.type)
+        self.bot.tree.remove_command(
+            self.steal_context_menu.name,
+            type=self.steal_context_menu.type,
+        )
+        self.bot.tree.remove_command(
+            self.steal_upload_context_menu.name,
+            type=self.steal_upload_context_menu.type,
+        )
 
     @staticmethod
     def get_emojis(content: str) -> Optional[List[discord.PartialEmoji]]:
         results = re.findall(r"(<(a?):(\w+):(\d{10,20})>)", content)
         return [discord.PartialEmoji.from_str(result[0]) for result in dict.fromkeys(results)]
-    
+
     @staticmethod
     def available_emoji_slots(guild: discord.Guild, animated: bool) -> int:
         current_emojis = len([em for em in guild.emojis if em.animated == animated])
@@ -65,29 +78,30 @@ class EmojiSteal(commands.Cog):
 
     async def steal_ctx(self, ctx: commands.Context) -> Optional[Union[List[discord.PartialEmoji], List[discord.StickerItem]]]:
         reference = ctx.message.reference
-        if not reference or not reference.message_id:
-            await ctx.send(MISSING_REFERENCE)
-            return None
-        message = await ctx.channel.fetch_message(reference.message_id)
+        if reference and reference.message_id:
+            message = await ctx.channel.fetch_message(reference.message_id)
+        else:
+            message = ctx.message
         if not message:
             await ctx.send(MESSAGE_FAIL)
             return None
         if message.stickers:
             return message.stickers
         if not (emojis := self.get_emojis(message.content)):
-            await ctx.send(MISSING_EMOJIS)
+            if not reference:
+                await ctx.send(MISSING_REFERENCE)
+            else:
+                await ctx.send(MISSING_EMOJIS)
             return None
         return emojis
 
-
     @commands.group(name="steal", aliases=["emojisteal"], invoke_without_command=True)
-    async def steal_command(self, ctx: commands.Context):
-        """Steals the emojis and stickers of the message you reply to. Can also upload them with [p]steal upload."""
+    async def steal_command(self, ctx: commands.Context, *emotes: str):
+        """Steals emojis and stickers. You may reply to a message to use this command on it. Can also upload them with [p]steal upload."""
         if not (emojis := await self.steal_ctx(ctx)):
             return
-        response = '\n'.join([emoji.url for emoji in emojis])
+        response = "\n".join([emoji.url for emoji in emojis])
         await SimpleMenu([page for page in pagify(response)]).start(ctx)
-
 
     # context menu added in __init__
     async def steal_app_command(self, interaction: discord.Interaction, message: discord.Message):
@@ -96,21 +110,20 @@ class EmojiSteal(commands.Cog):
         elif not (emojis := self.get_emojis(message.content)):
             return await interaction.response.send_message(MISSING_EMOJIS, ephemeral=True)
 
-        response = '\n'.join([emoji.url for emoji in emojis])
+        response = "\n".join([emoji.url for emoji in emojis])
         ctx = await commands.Context.from_interaction(interaction)
         await SimpleMenu([page for page in pagify(response)]).start(ctx, ephemeral=True)
-
 
     @steal_command.command(name="upload")
     @commands.guild_only()
     @commands.has_permissions(manage_emojis=True)
     @commands.bot_has_permissions(manage_emojis=True, add_reactions=True)
-    async def steal_upload_command(self, ctx: commands.Context, *names: str):
-        """Steals emojis and stickers you reply to and uploads them to this server."""
+    async def steal_upload_command(self, ctx: commands.Context, *emotes: str):
+        """Steals emojis and stickers and uploads them to this server. You may reply to a message to use this command on it."""
         assert ctx.guild
         if not (emojis_or_stickers := await self.steal_ctx(ctx)):
             return
-        
+
         if isinstance(emojis_or_stickers[0], discord.StickerItem):
             if len(ctx.guild.stickers) >= ctx.guild.sticker_limit:
                 return await ctx.send(STICKER_SLOTS)
@@ -121,19 +134,21 @@ class EmojiSteal(commands.Cog):
             try:
                 await sticker.save(fp)
                 await ctx.guild.create_sticker(
-                    name=sticker.name, description=STICKER_DESC, emoji=STICKER_EMOJI, file=discord.File(fp))
+                    name=sticker.name,
+                    description=STICKER_DESC,
+                    emoji=STICKER_EMOJI,
+                    file=discord.File(fp),
+                )
 
             except discord.DiscordException as error:
                 return await ctx.send(f"{STICKER_FAIL}, {type(error).__name__}: {error}")
 
             return await ctx.send(f"{STICKER_SUCCESS}: {sticker.name}")
-        
-        final_names = [''.join(re.findall(r"\w+", name)) for name in names]
-        final_names = [name if len(name) >= 2 else None for name in final_names]
+
         emojis = cast(List[discord.PartialEmoji], emojis_or_stickers)
 
         async with aiohttp.ClientSession() as session:
-            for emoji, name in zip_longest(emojis, final_names):
+            for emoji in emojis:
                 if not self.available_emoji_slots(ctx.guild, getattr(emoji, "animated", False)):
                     return await ctx.send(EMOJI_SLOTS)
                 if not emoji:
@@ -143,7 +158,7 @@ class EmojiSteal(commands.Cog):
                     async with session.get(emoji.url) as resp:
                         resp.raise_for_status()
                         image = io.BytesIO(await resp.read()).read()
-                    added = await ctx.guild.create_custom_emoji(name=name or emoji.name, image=image)
+                    added = await ctx.guild.create_custom_emoji(name=emoji.name, image=image)
 
                 except (aiohttp.ClientError, discord.DiscordException) as error:
                     return await ctx.send(f"{EMOJI_FAIL} {emoji.name}, {type(error).__name__}: {error}")
@@ -152,7 +167,6 @@ class EmojiSteal(commands.Cog):
                     await ctx.message.add_reaction(added)
                 except discord.DiscordException:
                     pass  # fail silently to not interrupt the loop, ideally there'd be a summary at the end
-
 
     # context menu added in __init__
     @app_commands.guild_only()
@@ -167,9 +181,9 @@ class EmojiSteal(commands.Cog):
 
         if not emojis_or_stickers:
             return await ctx.response.send_message(MISSING_EMOJIS, ephemeral=True)
-        
+
         await ctx.response.defer(thinking=True)
-        
+
         if isinstance(emojis_or_stickers[0], discord.StickerItem):
             if len(ctx.guild.stickers) >= ctx.guild.sticker_limit:
                 return await ctx.edit_original_response(content=STICKER_SLOTS)
@@ -179,7 +193,11 @@ class EmojiSteal(commands.Cog):
             try:
                 await sticker.save(fp)
                 await ctx.guild.create_sticker(
-                    name=sticker.name, description=STICKER_DESC, emoji=STICKER_EMOJI, file=discord.File(fp))
+                    name=sticker.name,
+                    description=STICKER_DESC,
+                    emoji=STICKER_EMOJI,
+                    file=discord.File(fp),
+                )
 
             except discord.DiscordException as error:
                 return await ctx.edit_original_response(content=f"{STICKER_FAIL}, {type(error).__name__}: {error}")
@@ -193,7 +211,7 @@ class EmojiSteal(commands.Cog):
                 if not self.available_emoji_slots(ctx.guild, emoji.animated):
                     response = EMOJI_SLOTS
                     if added_emojis:
-                        response = ' '.join([str(e) for e in added_emojis]) + '\n' + response
+                        response = " ".join([str(e) for e in added_emojis]) + "\n" + response
                     return await ctx.edit_original_response(content=response)
 
                 try:
@@ -205,14 +223,13 @@ class EmojiSteal(commands.Cog):
                 except (aiohttp.ClientError, discord.DiscordException) as error:
                     response = f"{EMOJI_FAIL} {emoji.name}, {type(error).__name__}: {error}"
                     if added_emojis:
-                        response = ' '.join([str(e) for e in added_emojis]) + '\n' + response
+                        response = " ".join([str(e) for e in added_emojis]) + "\n" + response
                     return await ctx.edit_original_response(content=response)
 
                 added_emojis.append(added)
-        
-        response = ' '.join([str(e) for e in added_emojis])
-        await ctx.edit_original_response(content=response)
 
+        response = " ".join([str(e) for e in added_emojis])
+        await ctx.edit_original_response(content=response)
 
     @commands.command()
     async def getemoji(self, ctx: commands.Context, *, emoji: str):
@@ -225,8 +242,7 @@ class EmojiSteal(commands.Cog):
             await ctx.send(INVALID_EMOJI)
             return
 
-        await ctx.send('\n'.join(emoji.url for emoji in emojis))
-
+        await ctx.send("\n".join(emoji.url for emoji in emojis))
 
     @commands.has_permissions(manage_emojis=True)
     @commands.bot_has_permissions(manage_emojis=True)
@@ -242,11 +258,15 @@ class EmojiSteal(commands.Cog):
             return await ctx.send(STICKER_ATTACHMENT)
 
         attachment = ctx.message.attachments[0]
-        if attachment.size > STICKER_KB * 1024 or attachment.width and attachment.width > STICKER_DIM or attachment.height and attachment.height > STICKER_DIM:
+        if (
+            attachment.size > STICKER_KB * 1024
+            or (attachment.width and attachment.width > STICKER_DIM)
+            or (attachment.height and attachment.height > STICKER_DIM)
+        ):
             return await ctx.send(STICKER_TOO_BIG)
 
         await ctx.typing()
-        name = name or attachment.filename.split('.')[0]
+        name = name or attachment.filename.split(".")[0]
         fp = io.BytesIO()
 
         try:
@@ -261,7 +281,11 @@ class EmojiSteal(commands.Cog):
                 fp = io.BytesIO(z.read(file))
 
             sticker = await ctx.guild.create_sticker(
-                name=name, description=f"{UPLOADED_BY} {ctx.author}", emoji=STICKER_EMOJI, file=discord.File(fp))
+                name=name,
+                description=f"{UPLOADED_BY} {ctx.author}",
+                emoji=STICKER_EMOJI,
+                file=discord.File(fp),
+            )
 
         except (discord.DiscordException, zipfile.BadZipFile) as error:
             if "exceed" in str(error):
